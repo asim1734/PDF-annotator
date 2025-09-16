@@ -70,10 +70,30 @@ const addHighlight = async (req, res) => {
         });
     }
 };
+const updateHighlights = async (req, res) => {
+    try {
+        const { highlights } = req.body;
+        const pdf = await Pdf.findById(req.params.id);
+
+        if (!pdf || pdf.user.toString() !== req.user.id) {
+            return res.status(404).json({ message: "PDF not found" });
+        }
+
+        pdf.highlights = highlights;
+        await pdf.save();
+
+        res.status(200).json(pdf);
+    } catch (error) {
+        res.status(500).json({
+            message: "Server error while updating highlights",
+        });
+    }
+};
 
 module.exports = {
     uploadPdf,
     getUserPdfs,
     getPdfById,
     addHighlight,
+    updateHighlights,
 };

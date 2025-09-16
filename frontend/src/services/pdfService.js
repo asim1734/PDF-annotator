@@ -46,9 +46,23 @@ const saveHighlight = async (pdfId, highlightData, token) => {
     return response.data;
 };
 
+const updateHighlights = async (pdfId, highlights, token) => {
+    const response = await axios.put(
+        `${API_URL}/${pdfId}/highlights`,
+        { highlights },
+        {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        }
+    );
+    return response.data;
+};
+
 export default {
     uploadPdf,
     getPdfs,
     getPdfById,
     saveHighlight,
+    updateHighlights,
 };

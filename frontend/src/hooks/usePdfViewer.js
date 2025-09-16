@@ -70,9 +70,25 @@ export const usePdfViewer = () => {
         setHighlightColor(`rgba(${r}, ${g}, ${b}, 0.4)`);
     };
 
-    const handleSave = () => {
-        toast("Save functionality coming next!");
-        console.log("Saving these highlights:", newHighlights);
+    const handleSave = async () => {
+        const allHighlights = [...highlights, ...newHighlights];
+        const token = localStorage.getItem("token");
+
+        const savePromise = pdfService.updateHighlights(
+            id,
+            allHighlights,
+            token
+        );
+
+        toast.promise(savePromise, {
+            loading: "Saving...",
+            success: (updatedPdf) => {
+                setHighlights(updatedPdf.highlights);
+                setNewHighlights([]);
+                return "Highlights saved successfully!";
+            },
+            error: "Failed to save highlights.",
+        });
     };
 
     const onDocumentLoadSuccess = ({ numPages }) => setNumPages(numPages);
@@ -82,7 +98,6 @@ export const usePdfViewer = () => {
     const zoomIn = () => setScale((prev) => prev + 0.1);
     const zoomOut = () => setScale((prev) => prev - 0.1);
 
-    // This line correctly defines 'allHighlights'
     const allHighlights = [...highlights, ...newHighlights];
 
     return {
@@ -91,7 +106,7 @@ export const usePdfViewer = () => {
         pageNumber,
         scale,
         pdfContainerRef,
-        allHighlights, // And this line correctly returns it
+        allHighlights,
         onDocumentLoadSuccess,
         handleMouseUp,
         goToPrevPage,

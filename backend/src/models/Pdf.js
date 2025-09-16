@@ -15,6 +15,7 @@ const HighlightSchema = new mongoose.Schema(
         text: String,
         position: PositionSchema,
         page: Number,
+        color: String,
     },
     { _id: false }
 );
