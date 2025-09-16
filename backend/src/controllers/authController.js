@@ -20,22 +20,24 @@ const loginUser = async (req, res) => {
             return res.status(400).json({ message: "Invalid credentials" });
         }
 
-        const payload = {
-            user: {
-                id: user.id,
-            },
-        };
+        const payload = { user: { id: user.id } };
 
         jwt.sign(
             payload,
             process.env.JWT_SECRET,
             { expiresIn: "3h" },
             (err, token) => {
-                if (err) throw err;
+                if (err) {
+                    console.error("JWT Error:", err);
+                    return res
+                        .status(500)
+                        .json({ message: "Error signing token" });
+                }
                 res.status(200).json({ token });
             }
         );
     } catch (e) {
+        console.error("Login Error:", e.message);
         res.status(500).json({ message: "Server Error" });
     }
 };
@@ -61,22 +63,24 @@ const registerUser = async (req, res) => {
 
         await user.save();
 
-        const payload = {
-            user: {
-                id: user.id,
-            },
-        };
+        const payload = { user: { id: user.id } };
 
         jwt.sign(
             payload,
             process.env.JWT_SECRET,
             { expiresIn: "3h" },
             (err, token) => {
-                if (err) throw err;
+                if (err) {
+                    console.error("JWT Error:", err);
+                    return res
+                        .status(500)
+                        .json({ message: "Error signing token" });
+                }
                 res.status(201).json({ token });
             }
         );
     } catch (e) {
+        console.error("Register Error:", e.message);
         return res.status(500).json({ message: "Server Error" });
     }
 };
