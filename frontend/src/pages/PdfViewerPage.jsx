@@ -3,24 +3,30 @@ import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/esm/Page/AnnotationLayer.css";
 import "react-pdf/dist/esm/Page/TextLayer.css";
 import pdfWorker from "pdfjs-dist/build/pdf.worker?url";
-import { usePdfViewer } from "../hooks/usePdfViewer"; // Import our new hook
+import { usePdfViewer } from "../hooks/usePdfViewer";
+import PdfToolbar from "../components/PdfToolbar";
 
 pdfjs.GlobalWorkerOptions.workerSrc = pdfWorker;
 
 const PdfViewerPage = () => {
     const {
+        // We only need 'allHighlights' now, not the old 'highlights'
+        allHighlights,
+        handleUndo,
+        handleSave,
+        handleColorChange,
+        isSaveDisabled,
         pdfDetails,
         numPages,
         pageNumber,
         scale,
-        highlights,
         onDocumentLoadSuccess,
         handleMouseUp,
         goToPrevPage,
         goToNextPage,
         zoomIn,
         zoomOut,
-        pdfContainerRef, // Get the ref from the hook
+        pdfContainerRef,
     } = usePdfViewer();
 
     if (!pdfDetails) {
@@ -31,6 +37,12 @@ const PdfViewerPage = () => {
 
     return (
         <div>
+            <PdfToolbar
+                onUndo={handleUndo}
+                onSave={handleSave}
+                onColorChange={handleColorChange}
+                isSaveDisabled={isSaveDisabled}
+            />
             <div
                 className="controls"
                 style={{ padding: "1rem", textAlign: "center" }}
@@ -54,11 +66,6 @@ const PdfViewerPage = () => {
             </div>
 
             <div style={{ display: "flex", justifyContent: "center" }}>
-                {/* This div is our main container for the PDF and its highlights.
-                  1. `ref` allows our hook to get its position.
-                  2. `position: 'relative'` is crucial for the highlight overlays.
-                  3. `onMouseUp` is moved here to ensure coordinates are relative to this div.
-                */}
                 <div
                     ref={pdfContainerRef}
                     style={{ position: "relative" }}
@@ -71,16 +78,20 @@ const PdfViewerPage = () => {
                         <Page pageNumber={pageNumber} scale={scale} />
                     </Document>
 
-                    {/* This is the new part that renders the highlights */}
-                    {highlights
+                    {/* CORRECTED: Use 'allHighlights' and the dynamic 'highlight.color' */}
+                    {allHighlights
                         .filter((h) => h.page === pageNumber)
                         .map((highlight, index) => (
                             <div
                                 key={index}
                                 style={{
                                     position: "absolute",
-                                    backgroundColor: "rgba(255, 255, 0, 0.4)",
-                                    border: "1px solid #ff0",
+                                    backgroundColor:
+                                        highlight.color ||
+                                        "rgba(255, 255, 0, 0.4)",
+                                    border: `1px solid ${
+                                        highlight.color || "#ff0"
+                                    }`,
                                     ...highlight.position,
                                 }}
                             />
