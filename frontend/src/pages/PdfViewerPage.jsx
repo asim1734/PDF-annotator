@@ -1,43 +1,27 @@
-import React, { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import React from "react";
 import { Document, Page, pdfjs } from "react-pdf";
-import "react-pdf/dist/Page/AnnotationLayer.css";
-import "react-pdf/dist/Page/TextLayer.css";
+import "react-pdf/dist/esm/Page/AnnotationLayer.css";
+import "react-pdf/dist/esm/Page/TextLayer.css";
+import pdfWorker from "pdfjs-dist/build/pdf.worker?url";
+import { usePdfViewer } from "../hooks/usePdfViewer"; // Import our new hook
 
-import pdfService from "../services/pdfService";
-
-// This is the stable, recommended way to set up the worker.
-// It uses a reliable CDN and ensures the version always matches.
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
+pdfjs.GlobalWorkerOptions.workerSrc = pdfWorker;
 
 const PdfViewerPage = () => {
-    const { id } = useParams();
-    const [pdfDetails, setPdfDetails] = useState(null);
-    const [numPages, setNumPages] = useState(null);
-    const [pageNumber, setPageNumber] = useState(1);
-    const [scale, setScale] = useState(1.5);
-
-    useEffect(() => {
-        const fetchPdf = async () => {
-            const token = localStorage.getItem("token");
-            try {
-                const details = await pdfService.getPdfById(id, token);
-                setPdfDetails(details);
-            } catch (error) {
-                console.error("Failed to fetch PDF details", error);
-            }
-        };
-        fetchPdf();
-    }, [id]);
-
-    const onDocumentLoadSuccess = ({ numPages }) => {
-        setNumPages(numPages);
-    };
-
-    const goToPrevPage = () =>
-        setPageNumber(pageNumber - 1 < 1 ? 1 : pageNumber - 1);
-    const goToNextPage = () =>
-        setPageNumber(pageNumber + 1 > numPages ? numPages : pageNumber + 1);
+    const {
+        pdfDetails,
+        numPages,
+        pageNumber,
+        scale,
+        highlights,
+        onDocumentLoadSuccess,
+        handleMouseUp,
+        goToPrevPage,
+        goToNextPage,
+        zoomIn,
+        zoomOut,
+        pdfContainerRef, // Get the ref from the hook
+    } = usePdfViewer();
 
     if (!pdfDetails) {
         return <div>Loading PDF...</div>;
@@ -64,14 +48,44 @@ const PdfViewerPage = () => {
                 >
                     Next
                 </button>
-                <button onClick={() => setScale(scale - 0.1)}>-</button>
+                <button onClick={zoomOut}>-</button>
                 <span> Zoom </span>
-                <button onClick={() => setScale(scale + 0.1)}>+</button>
+                <button onClick={zoomIn}>+</button>
             </div>
+
             <div style={{ display: "flex", justifyContent: "center" }}>
-                <Document file={pdfUrl} onLoadSuccess={onDocumentLoadSuccess}>
-                    <Page pageNumber={pageNumber} scale={scale} />
-                </Document>
+                {/* This div is our main container for the PDF and its highlights.
+                  1. `ref` allows our hook to get its position.
+                  2. `position: 'relative'` is crucial for the highlight overlays.
+                  3. `onMouseUp` is moved here to ensure coordinates are relative to this div.
+                */}
+                <div
+                    ref={pdfContainerRef}
+                    style={{ position: "relative" }}
+                    onMouseUp={handleMouseUp}
+                >
+                    <Document
+                        file={pdfUrl}
+                        onLoadSuccess={onDocumentLoadSuccess}
+                    >
+                        <Page pageNumber={pageNumber} scale={scale} />
+                    </Document>
+
+                    {/* This is the new part that renders the highlights */}
+                    {highlights
+                        .filter((h) => h.page === pageNumber)
+                        .map((highlight, index) => (
+                            <div
+                                key={index}
+                                style={{
+                                    position: "absolute",
+                                    backgroundColor: "rgba(255, 255, 0, 0.4)",
+                                    border: "1px solid #ff0",
+                                    ...highlight.position,
+                                }}
+                            />
+                        ))}
+                </div>
             </div>
         </div>
     );
