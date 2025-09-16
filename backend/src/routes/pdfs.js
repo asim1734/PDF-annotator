@@ -28,5 +28,6 @@ router.post(
 router.delete("/:id", authMiddleware, pdfController.deletePdf);
 
 router.put("/:id/highlights", authMiddleware, pdfController.updateHighlights);
+router.put("/:id", authMiddleware, pdfController.renamePdf);
 
 module.exports = router;

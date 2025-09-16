@@ -16,8 +16,8 @@ const uploadPdf = async (req, res) => {
 
         await newPdf.save();
         res.status(201).json({
-            message: "File uploaded successfully",
-            pdfId: newPdf._id,
+            message: "File uploaded successfully!",
+            pdf: newPdf,
         });
     } catch (error) {
         console.error("Error uploading file:", error);
@@ -121,6 +121,29 @@ const deletePdf = async (req, res) => {
     }
 };
 
+const renamePdf = async (req, res) => {
+    try {
+        const { newName } = req.body;
+        if (!newName) {
+            return res.status(400).json({ message: "New name is required." });
+        }
+
+        const pdf = await Pdf.findById(req.params.id);
+
+        // Security check: Ensure the PDF exists and belongs to the user
+        if (!pdf || pdf.user.toString() !== req.user.id) {
+            return res.status(404).json({ message: "PDF not found" });
+        }
+
+        pdf.originalName = newName;
+        await pdf.save();
+
+        res.status(200).json(pdf); // Return the updated PDF document
+    } catch (error) {
+        res.status(500).json({ message: "Server error while renaming PDF" });
+    }
+};
+
 module.exports = {
     uploadPdf,
     getUserPdfs,
@@ -128,4 +151,5 @@ module.exports = {
     addHighlight,
     updateHighlights,
     deletePdf,
+    renamePdf,
 };

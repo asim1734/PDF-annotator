@@ -3,20 +3,20 @@ import { useNavigate, Link } from "react-router-dom";
 import authService from "../services/authService";
 import pdfService from "../services/pdfService";
 import PdfUpload from "../components/PdfUpload";
+import PdfListItem from "../components/PdfListItem"; // Import the new component
 import toast from "react-hot-toast";
 
 const DashboardPage = () => {
     const [pdfs, setPdfs] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const navigate = useNavigate();
-
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [pdfToDelete, setPdfToDelete] = useState(null);
 
     useEffect(() => {
         const fetchPdfs = async () => {
+            const token = localStorage.getItem("token");
             try {
-                const token = localStorage.getItem("token");
                 const userPdfs = await pdfService.getPdfs(token);
                 setPdfs(userPdfs);
             } catch (error) {
@@ -27,6 +27,10 @@ const DashboardPage = () => {
         };
         fetchPdfs();
     }, []);
+
+    const handleUploadSuccess = (newPdf) => {
+        setPdfs((prevPdfs) => [newPdf, ...prevPdfs]);
+    };
 
     const openDeleteModal = (pdf) => {
         setPdfToDelete(pdf);
@@ -40,7 +44,6 @@ const DashboardPage = () => {
 
     const handleDeleteConfirm = async () => {
         if (!pdfToDelete) return;
-
         const token = localStorage.getItem("token");
         const deletePromise = pdfService.deletePdf(pdfToDelete._id, token);
 
@@ -52,6 +55,21 @@ const DashboardPage = () => {
                 return "PDF deleted successfully!";
             },
             error: "Failed to delete PDF.",
+        });
+    };
+
+    // The rename logic now lives here, clean and simple.
+    const handleRename = (pdfId, newName) => {
+        const token = localStorage.getItem("token");
+        const renamePromise = pdfService.renamePdf(pdfId, newName, token);
+
+        toast.promise(renamePromise, {
+            loading: "Renaming...",
+            success: (updatedPdf) => {
+                setPdfs(pdfs.map((p) => (p._id === pdfId ? updatedPdf : p)));
+                return "File renamed successfully!";
+            },
+            error: "Failed to rename file.",
         });
     };
 
@@ -67,13 +85,13 @@ const DashboardPage = () => {
                 <button
                     onClick={handleLogout}
                     className="auth-button"
-                    style={{ width: "auto" }} // Keeping this one as it's a minor override
+                    style={{ width: "auto" }}
                 >
                     Logout
                 </button>
             </header>
             <main>
-                <PdfUpload />
+                <PdfUpload onUploadSuccess={handleUploadSuccess} />
                 <div className="pdf-list-container">
                     <h2>Uploaded Files</h2>
                     {isLoading ? (
@@ -81,20 +99,12 @@ const DashboardPage = () => {
                     ) : (
                         <ul className="pdf-list">
                             {pdfs.map((pdf) => (
-                                <li key={pdf._id} className="pdf-list-item">
-                                    <Link
-                                        to={`/view/${pdf._id}`}
-                                        className="pdf-link"
-                                    >
-                                        {pdf.originalName}
-                                    </Link>
-                                    <button
-                                        onClick={() => openDeleteModal(pdf)}
-                                        className="delete-btn"
-                                    >
-                                        Delete
-                                    </button>
-                                </li>
+                                <PdfListItem
+                                    key={pdf._id}
+                                    pdf={pdf}
+                                    onDelete={openDeleteModal}
+                                    onRename={handleRename}
+                                />
                             ))}
                         </ul>
                     )}

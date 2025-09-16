@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import pdfService from "../services/pdfService";
 import toast from "react-hot-toast";
 
-const PdfUpload = () => {
+const PdfUpload = ({ onUploadSuccess }) => {
     const [file, setFile] = useState(null);
 
     const handleFileChange = (e) => {
@@ -22,6 +22,11 @@ const PdfUpload = () => {
         toast.promise(uploadPromise, {
             loading: "Uploading PDF...",
             success: (data) => {
+                if (onUploadSuccess && data.pdf) {
+                    onUploadSuccess(data.pdf);
+                }
+                setFile(null);
+                document.querySelector('input[type="file"]').value = "";
                 return data.message || "Upload successful!";
             },
             error: (err) => err.response?.data?.message || "Upload failed.",

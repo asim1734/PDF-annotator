@@ -68,6 +68,19 @@ const deletePdf = async (pdfId, token) => {
     return response.data;
 };
 
+const renamePdf = async (pdfId, newName, token) => {
+    const response = await axios.put(
+        `${API_URL}/${pdfId}`,
+        { newName },
+        {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        }
+    );
+    return response.data;
+};
+
 export default {
     uploadPdf,
     getPdfs,
@@ -75,4 +88,5 @@ export default {
     saveHighlight,
     updateHighlights,
     deletePdf,
+    renamePdf,
 };
