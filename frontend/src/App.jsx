@@ -1,25 +1,41 @@
-import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+import React from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
+import "./App.css";
 
+import Layout from "./components/Layout"; // Import the new Layout
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
-import "./App.css";
+import DashboardPage from "./pages/DashboardPage";
+
+// A simple component to protect routes
+const ProtectedRoute = ({ children }) => {
+    const token = localStorage.getItem("token");
+    return token ? children : <Navigate to="/login" />;
+};
 
 function App() {
     return (
         <>
             <Toaster position="top-center" reverseOrder={false} />
-            <Router>
-                <nav style={{ padding: "10px" }}>
-                    <Link to="/login">Login</Link> |{" "}
-                    <Link to="/register">Register</Link>
-                </nav>
-
+            <BrowserRouter>
                 <Routes>
-                    <Route path="/login" element={<LoginPage />} />
-                    <Route path="/register" element={<RegisterPage />} />
+                    <Route element={<Layout />}>
+                        <Route path="/login" element={<LoginPage />} />
+                        <Route path="/register" element={<RegisterPage />} />
+                    </Route>
+
+                    <Route
+                        path="/dashboard"
+                        element={
+                            <ProtectedRoute>
+                                <DashboardPage />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route path="*" element={<Navigate to="/dashboard" />} />
                 </Routes>
-            </Router>
+            </BrowserRouter>
         </>
     );
 }

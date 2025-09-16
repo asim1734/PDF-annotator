@@ -1,0 +1,26 @@
+const express = require("express");
+const multer = require("multer");
+const { v4: uuidv4 } = require("uuid");
+const path = require("path");
+const authMiddleware = require("../middleware/authMiddleware");
+const pdfController = require("../controllers/pdfController"); // Make sure this is imported
+
+const router = express.Router();
+
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, "uploads/"),
+    filename: (req, file, cb) =>
+        cb(null, `${uuidv4()}${path.extname(file.originalname)}`),
+});
+const upload = multer({ storage });
+
+router.get("/", authMiddleware, pdfController.getUserPdfs);
+
+router.post(
+    "/upload",
+    authMiddleware,
+    upload.single("pdfFile"),
+    pdfController.uploadPdf
+);
+
+module.exports = router;
