@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import pdfService from "../services/pdfService";
 import toast from "react-hot-toast";
+import styles from "../styles/PdfUpload.module.css";
 
 const PdfUpload = ({ onUploadSuccess }) => {
     const [file, setFile] = useState(null);
+    const [isUploading, setIsUploading] = useState(false);
 
     const handleFileChange = (e) => {
         setFile(e.target.files[0]);
@@ -15,42 +17,53 @@ const PdfUpload = ({ onUploadSuccess }) => {
             toast.error("Please select a file first.");
             return;
         }
-
+        setIsUploading(true);
         const token = localStorage.getItem("token");
         const uploadPromise = pdfService.uploadPdf(file, token);
 
-        toast.promise(uploadPromise, {
-            loading: "Uploading PDF...",
-            success: (data) => {
-                if (onUploadSuccess && data.pdf) {
-                    onUploadSuccess(data.pdf);
-                }
-                setFile(null);
-                document.querySelector('input[type="file"]').value = "";
-                return data.message || "Upload successful!";
-            },
-            error: (err) => err.response?.data?.message || "Upload failed.",
-        });
+        toast
+            .promise(uploadPromise, {
+                loading: "Uploading PDF...",
+                success: (data) => {
+                    if (onUploadSuccess && data.pdf) {
+                        onUploadSuccess(data.pdf);
+                    }
+                    setFile(null);
+                    return data.message || "Upload successful!";
+                },
+                error: (err) => err.response?.data?.message || "Upload failed.",
+            })
+            .finally(() => setIsUploading(false));
     };
 
     return (
-        <div
-            style={{
-                marginBottom: "2rem",
-                padding: "1rem",
-                border: "1px solid #ddd",
-                borderRadius: "8px",
-            }}
-        >
+        <div className={styles.uploadBox}>
             <h3>Upload a New PDF</h3>
-            <form onSubmit={handleSubmit}>
-                <input type="file" accept=".pdf" onChange={handleFileChange} />
+            <form onSubmit={handleSubmit} className={styles.form}>
+                <div className={styles.fileInputWrapper}>
+                    <label
+                        htmlFor="file-upload"
+                        className={styles.fileInputLabel}
+                    >
+                        Choose File
+                    </label>
+                    <input
+                        id="file-upload"
+                        type="file"
+                        accept=".pdf"
+                        onChange={handleFileChange}
+                        className={styles.fileInput}
+                    />
+                </div>
+                <span className={styles.fileName}>
+                    {file ? file.name : "No file chosen"}
+                </span>
                 <button
                     type="submit"
-                    className="auth-button"
-                    style={{ marginLeft: "1rem" }}
+                    className={styles.uploadButton}
+                    disabled={!file || isUploading}
                 >
-                    Upload
+                    {isUploading ? "Uploading..." : "Upload"}
                 </button>
             </form>
         </div>

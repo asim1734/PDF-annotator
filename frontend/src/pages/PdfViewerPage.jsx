@@ -5,10 +5,13 @@ import "react-pdf/dist/esm/Page/TextLayer.css";
 import pdfWorker from "pdfjs-dist/build/pdf.worker?url";
 import { usePdfViewer } from "../hooks/usePdfViewer";
 import PdfToolbar from "../components/PdfToolbar";
+import { useNavigate } from "react-router-dom";
 
 pdfjs.GlobalWorkerOptions.workerSrc = pdfWorker;
 
 const PdfViewerPage = () => {
+    const navigate = useNavigate();
+
     const {
         currentHighlights,
         handleDeleteHighlight,
@@ -27,7 +30,7 @@ const PdfViewerPage = () => {
         zoomIn,
         zoomOut,
         pdfContainerRef,
-        // --- ADDED: Get the new search values from the hook ---
+
         searchQuery,
         searchResults,
         handleSearch,
@@ -37,37 +40,29 @@ const PdfViewerPage = () => {
         return <div>Loading PDF...</div>;
     }
 
+    const handleGoBack = () => {
+        navigate("/dashboard");
+    };
+
     const pdfUrl = `http://localhost:5001/files/${pdfDetails.storageName}`;
 
     return (
         <div>
-            <PdfToolbar
-                onSave={handleSave}
-                onColorChange={handleColorChange}
-                isSaveDisabled={isSaveDisabled}
-                onClear={handleClear}
-                onSearch={handleSearch} // --- ADDED: Pass the search handler to the toolbar ---
-            />
-            <div
-                className="controls"
-                style={{ padding: "1rem", textAlign: "center" }}
-            >
-                <button onClick={goToPrevPage} disabled={pageNumber <= 1}>
-                    Prev
-                </button>
-                <span>
-                    {" "}
-                    Page {pageNumber} of {numPages}{" "}
-                </span>
-                <button
-                    onClick={goToNextPage}
-                    disabled={pageNumber >= numPages}
-                >
-                    Next
-                </button>
-                <button onClick={zoomOut}>-</button>
-                <span> Zoom </span>
-                <button onClick={zoomIn}>+</button>
+            <div>
+                <PdfToolbar
+                    onSave={handleSave}
+                    onClear={handleClear}
+                    onColorChange={handleColorChange}
+                    isSaveDisabled={isSaveDisabled}
+                    onSearch={handleSearch}
+                    pageNumber={pageNumber}
+                    numPages={numPages}
+                    onPrevPage={goToPrevPage}
+                    onNextPage={goToNextPage}
+                    onZoomIn={zoomIn}
+                    onZoomOut={zoomOut}
+                    onGoBack={handleGoBack}
+                />
             </div>
 
             <div style={{ display: "flex", justifyContent: "center" }}>
@@ -85,7 +80,6 @@ const PdfViewerPage = () => {
                     {currentHighlights
                         .filter((h) => h.page === pageNumber)
                         .map((highlight) => {
-                            // --- ADDED: Logic to determine styling based on search ---
                             const isSearchResult = searchResults.some(
                                 (r) => r.id === highlight.id
                             );
@@ -106,7 +100,7 @@ const PdfViewerPage = () => {
                                         border: `1px solid ${
                                             highlight.color || "#ff0"
                                         }`,
-                                        // Dim the highlight if we're searching and it's not a result
+
                                         opacity:
                                             isSearching && !isSearchResult
                                                 ? 0.2

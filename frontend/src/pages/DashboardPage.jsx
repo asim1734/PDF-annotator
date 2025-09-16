@@ -5,6 +5,7 @@ import pdfService from "../services/pdfService";
 import PdfUpload from "../components/PdfUpload";
 import PdfListItem from "../components/PdfListItem"; // Import the new component
 import toast from "react-hot-toast";
+import styles from "../styles/DashboardPage.module.css";
 
 const DashboardPage = () => {
     const [pdfs, setPdfs] = useState([]);
@@ -79,20 +80,16 @@ const DashboardPage = () => {
     };
 
     return (
-        <div className="dashboard-container">
-            <header className="dashboard-header">
+        <div className={styles.container}>
+            <header className={styles.header}>
                 <h1>My PDF Library</h1>
-                <button
-                    onClick={handleLogout}
-                    className="auth-button"
-                    style={{ width: "auto" }}
-                >
+                <button onClick={handleLogout} className={styles.logoutButton}>
                     Logout
                 </button>
             </header>
             <main>
                 <PdfUpload onUploadSuccess={handleUploadSuccess} />
-                <div className="pdf-list-container">
+                <div className={styles.pdfListContainer}>
                     <h2>Uploaded Files</h2>
                     {isLoading ? (
                         <p>Loading...</p>
@@ -112,18 +109,18 @@ const DashboardPage = () => {
             </main>
 
             {showDeleteModal && (
-                <div className="modal-overlay">
-                    <div className="modal-content">
+                <div className={styles.modalOverlay}>
+                    <div className={styles.modalContent}>
                         <h3>Are you sure?</h3>
                         <p>
                             Do you really want to delete "
                             {pdfToDelete?.originalName}"?
                         </p>
-                        <div className="modal-actions">
+                        <div className={styles.modalActions}>
                             <button onClick={closeDeleteModal}>Cancel</button>
                             <button
                                 onClick={handleDeleteConfirm}
-                                className="delete-btn"
+                                className={styles.confirmDeleteButton}
                             >
                                 Delete
                             </button>

@@ -1,0 +1,25 @@
+:root {
+    --font-sans: "Inter", sans-serif;
+    --background: #f8f9fa;
+    --foreground: #212529;
+    --primary: #007bff;
+    --primary-hover: #0056b3;
+    --danger: #dc3545;
+    --danger-hover: #c82333;
+    --card-background: #ffffff;
+    --border-color: #dee2e6;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+    font-family: var(--font-sans);
+    cursor: pointer;
+}

@@ -1,64 +1,60 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import styles from "../styles/PdfListItem.module.css";
 
 const PdfListItem = ({ pdf, onRename, onDelete }) => {
     const [isEditing, setIsEditing] = useState(false);
     const [editingName, setEditingName] = useState(pdf.originalName);
 
-    const handleRenameStart = () => {
-        setIsEditing(true);
-    };
-
+    const handleRenameStart = () => setIsEditing(true);
     const handleRenameCancel = () => {
         setIsEditing(false);
         setEditingName(pdf.originalName);
     };
-
     const handleSaveClick = () => {
         onRename(pdf._id, editingName);
         setIsEditing(false);
     };
 
     return (
-        <li className="pdf-list-item">
+        <li className={styles.listItem}>
             {isEditing ? (
-                // --- EDITING VIEW ---
                 <>
                     <input
                         type="text"
                         value={editingName}
                         onChange={(e) => setEditingName(e.target.value)}
-                        style={{
-                            flexGrow: 1,
-                            marginRight: "1rem",
-                            padding: "0.5rem",
-                        }}
+                        className={styles.editInput}
                         autoFocus
                     />
                     <button
                         onClick={handleSaveClick}
-                        style={{ marginRight: "0.5rem" }}
+                        className={styles.saveButton}
                     >
                         Save
                     </button>
-                    <button onClick={handleRenameCancel}>Cancel</button>
+                    <button
+                        onClick={handleRenameCancel}
+                        className={styles.button}
+                    >
+                        Cancel
+                    </button>
                 </>
             ) : (
-                // --- DEFAULT VIEW ---
                 <>
-                    <Link to={`/view/${pdf._id}`} className="pdf-link">
+                    <Link to={`/view/${pdf._id}`} className={styles.pdfLink}>
                         {pdf.originalName}
                     </Link>
-                    <div>
+                    <div className={styles.actions}>
                         <button
                             onClick={handleRenameStart}
-                            style={{ marginRight: "0.5rem" }}
+                            className={styles.button}
                         >
                             Rename
                         </button>
                         <button
                             onClick={() => onDelete(pdf)}
-                            className="delete-btn"
+                            className={styles.deleteButton}
                         >
                             Delete
                         </button>

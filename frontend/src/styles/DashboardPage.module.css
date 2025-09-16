@@ -1,0 +1,93 @@
+.container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 2rem;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+    margin-bottom: 2rem;
+}
+
+.logoutButton {
+    background-color: var(--foreground);
+    color: var(--background);
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    font-weight: bold;
+    transition: opacity 0.2s;
+}
+
+.logoutButton:hover {
+    opacity: 0.8;
+}
+
+.pdfListContainer {
+    margin-top: 2.5rem;
+}
+
+.delete-btn {
+    background-color: var(--danger);
+}
+.delete-btn:hover {
+    background-color: var(--danger-hover);
+}
+
+.modalOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.modalContent {
+    background: var(--card-background);
+    padding: 2rem;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    max-width: 400px;
+    width: 90%;
+}
+
+.modalActions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 1.5rem;
+}
+
+.modalActions button {
+    padding: 0.6rem 1.2rem;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    font-weight: 500;
+    background-color: #fff;
+    transition: background-color 0.2s;
+}
+
+.modalActions button:hover {
+    background-color: #f1f3f5;
+}
+
+.confirmDeleteButton {
+    background-color: var(--danger) !important;
+    border-color: var(--danger) !important;
+    color: white !important;
+}
+
+.confirmDeleteButton:hover {
+    background-color: var(--danger-hover) !important;
+}
