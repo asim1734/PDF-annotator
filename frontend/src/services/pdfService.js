@@ -24,7 +24,17 @@ const getPdfs = async (token) => {
     return response.data;
 };
 
+const getPdfById = async (id, token) => {
+    const response = await axios.get(`${API_URL}/${id}`, {
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
+    return response.data;
+};
+
 export default {
     uploadPdf,
     getPdfs,
+    getPdfById,
 };

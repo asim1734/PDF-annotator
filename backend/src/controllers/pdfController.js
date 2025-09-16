@@ -35,7 +35,23 @@ const getUserPdfs = async (req, res) => {
     }
 };
 
+const getPdfById = async (req, res) => {
+    try {
+        const pdf = await Pdf.findOne({
+            _id: req.params.id,
+            user: req.user.id,
+        });
+        if (!pdf) {
+            return res.status(404).json({ message: "PDF not found" });
+        }
+        res.status(200).json(pdf);
+    } catch (error) {
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
 module.exports = {
     uploadPdf,
     getUserPdfs,
+    getPdfById,
 };

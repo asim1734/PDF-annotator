@@ -15,7 +15,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 router.get("/", authMiddleware, pdfController.getUserPdfs);
-
+router.get("/:id", authMiddleware, pdfController.getPdfById);
 router.post(
     "/upload",
     authMiddleware,

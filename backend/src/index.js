@@ -16,6 +16,8 @@ app.use(express.json());
 app.use(cors());
 app.use(morgan("dev"));
 
+app.use("/files", express.static("uploads"));
+
 const uri = process.env.MONGODB_URI;
 
 mongoose
