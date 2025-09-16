@@ -88,23 +88,38 @@ export const usePdfViewer = () => {
 
     const handleSave = async () => {
         const token = localStorage.getItem("token");
-        const savePromise = pdfService.updateHighlights(
-            id,
-            currentHighlights,
-            token
-        );
-        toast.promise(savePromise, {
-            loading: "Saving...",
-            success: (updatedPdf) => {
-                const highlightsWithIds = (updatedPdf.highlights || []).map(
-                    (h) => ({ ...h, id: crypto.randomUUID() })
+        const toastId = toast.loading("Saving...");
+
+        try {
+            const updatedPdf = await pdfService.updateHighlights(
+                id,
+                currentHighlights,
+                token
+            );
+
+            const highlightsWithIds = (updatedPdf.highlights || []).map(
+                (h) => ({ ...h, id: crypto.randomUUID() })
+            );
+            setCurrentHighlights(highlightsWithIds);
+            setIsDirty(false);
+
+            toast.success("Highlights saved successfully!", { id: toastId });
+        } catch (error) {
+            console.error("Save failed:", error.response);
+
+            if (error.response && error.response.status === 413) {
+                toast.error(
+                    "Too many highlights to save at once or Size of a Highlight is too large. Undo and try again",
+                    { id: toastId }
                 );
-                setCurrentHighlights(highlightsWithIds);
-                setIsDirty(false);
-                return "Highlights saved successfully!";
-            },
-            error: "Failed to save highlights.",
-        });
+            } else {
+                toast.error(
+                    error.response?.data?.message ||
+                        "Failed to save highlights.",
+                    { id: toastId }
+                );
+            }
+        }
     };
 
     const handleSearch = (query) => {
