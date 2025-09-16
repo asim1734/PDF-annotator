@@ -1,4 +1,6 @@
 const Pdf = require("../models/Pdf");
+const fs = require("fs");
+const path = require("path");
 
 const uploadPdf = async (req, res) => {
     try {
@@ -90,10 +92,40 @@ const updateHighlights = async (req, res) => {
     }
 };
 
+const deletePdf = async (req, res) => {
+    try {
+        const pdf = await Pdf.findById(req.params.id);
+
+        if (!pdf || pdf.user.toString() !== req.user.id) {
+            return res.status(404).json({ message: "PDF not found" });
+        }
+
+        const filePath = path.join(
+            __dirname,
+            "..",
+            "..",
+            "uploads",
+            pdf.storageName
+        );
+        fs.unlink(filePath, async (err) => {
+            if (err) {
+                console.error("Failed to delete file from disk:", err);
+            }
+
+            await Pdf.findByIdAndDelete(req.params.id);
+
+            res.status(200).json({ message: "PDF deleted successfully" });
+        });
+    } catch (error) {
+        res.status(500).json({ message: "Server error while deleting PDF" });
+    }
+};
+
 module.exports = {
     uploadPdf,
     getUserPdfs,
     getPdfById,
     addHighlight,
     updateHighlights,
+    deletePdf,
 };

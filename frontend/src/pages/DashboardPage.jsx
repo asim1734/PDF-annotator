@@ -1,16 +1,17 @@
-// frontend/src/pages/DashboardPage.jsx
 import React, { useState, useEffect } from "react";
-// Import Link here
 import { useNavigate, Link } from "react-router-dom";
 import authService from "../services/authService";
 import pdfService from "../services/pdfService";
 import PdfUpload from "../components/PdfUpload";
+import toast from "react-hot-toast";
 
 const DashboardPage = () => {
-    // ... (keep the existing useState, useEffect, and handleLogout logic) ...
     const [pdfs, setPdfs] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const navigate = useNavigate();
+
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [pdfToDelete, setPdfToDelete] = useState(null);
 
     useEffect(() => {
         const fetchPdfs = async () => {
@@ -27,62 +28,99 @@ const DashboardPage = () => {
         fetchPdfs();
     }, []);
 
+    const openDeleteModal = (pdf) => {
+        setPdfToDelete(pdf);
+        setShowDeleteModal(true);
+    };
+
+    const closeDeleteModal = () => {
+        setPdfToDelete(null);
+        setShowDeleteModal(false);
+    };
+
+    const handleDeleteConfirm = async () => {
+        if (!pdfToDelete) return;
+
+        const token = localStorage.getItem("token");
+        const deletePromise = pdfService.deletePdf(pdfToDelete._id, token);
+
+        toast.promise(deletePromise, {
+            loading: "Deleting PDF...",
+            success: () => {
+                setPdfs(pdfs.filter((p) => p._id !== pdfToDelete._id));
+                closeDeleteModal();
+                return "PDF deleted successfully!";
+            },
+            error: "Failed to delete PDF.",
+        });
+    };
+
     const handleLogout = () => {
         authService.logout();
         navigate("/login");
     };
 
     return (
-        <div style={{ padding: "2rem" }}>
-            {/* ... (keep the header and PdfUpload component) ... */}
-            <header
-                style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                }}
-            >
+        <div className="dashboard-container">
+            <header className="dashboard-header">
                 <h1>My PDF Library</h1>
                 <button
                     onClick={handleLogout}
                     className="auth-button"
-                    style={{ width: "auto" }}
+                    style={{ width: "auto" }} // Keeping this one as it's a minor override
                 >
                     Logout
                 </button>
             </header>
-            <hr />
             <main>
                 <PdfUpload />
-                <div className="pdf-list" style={{ marginTop: "2rem" }}>
+                <div className="pdf-list-container">
                     <h2>Uploaded Files</h2>
                     {isLoading ? (
                         <p>Loading...</p>
-                    ) : pdfs.length > 0 ? (
-                        <ul style={{ listStyle: "none", padding: 0 }}>
+                    ) : (
+                        <ul className="pdf-list">
                             {pdfs.map((pdf) => (
-                                // 👇 This is the changed part
-                                <li
-                                    key={pdf._id}
-                                    style={{ marginBottom: "0.5rem" }}
-                                >
+                                <li key={pdf._id} className="pdf-list-item">
                                     <Link
                                         to={`/view/${pdf._id}`}
-                                        style={{
-                                            textDecoration: "none",
-                                            color: "#3498db",
-                                        }}
+                                        className="pdf-link"
                                     >
                                         {pdf.originalName}
                                     </Link>
+                                    <button
+                                        onClick={() => openDeleteModal(pdf)}
+                                        className="delete-btn"
+                                    >
+                                        Delete
+                                    </button>
                                 </li>
                             ))}
                         </ul>
-                    ) : (
-                        <p>You haven't uploaded any PDFs yet.</p>
                     )}
                 </div>
             </main>
+
+            {showDeleteModal && (
+                <div className="modal-overlay">
+                    <div className="modal-content">
+                        <h3>Are you sure?</h3>
+                        <p>
+                            Do you really want to delete "
+                            {pdfToDelete?.originalName}"?
+                        </p>
+                        <div className="modal-actions">
+                            <button onClick={closeDeleteModal}>Cancel</button>
+                            <button
+                                onClick={handleDeleteConfirm}
+                                className="delete-btn"
+                            >
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

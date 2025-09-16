@@ -10,10 +10,10 @@ pdfjs.GlobalWorkerOptions.workerSrc = pdfWorker;
 
 const PdfViewerPage = () => {
     const {
-        // We only need 'allHighlights' now, not the old 'highlights'
-        allHighlights,
-        handleUndo,
+        currentHighlights,
+        handleDeleteHighlight,
         handleSave,
+        handleClear,
         handleColorChange,
         isSaveDisabled,
         pdfDetails,
@@ -38,10 +38,11 @@ const PdfViewerPage = () => {
     return (
         <div>
             <PdfToolbar
-                onUndo={handleUndo}
                 onSave={handleSave}
                 onColorChange={handleColorChange}
                 isSaveDisabled={isSaveDisabled}
+                onClear={handleClear}
+                // No more Undo button for now
             />
             <div
                 className="controls"
@@ -77,14 +78,16 @@ const PdfViewerPage = () => {
                     >
                         <Page pageNumber={pageNumber} scale={scale} />
                     </Document>
-
-                    {/* CORRECTED: Use 'allHighlights' and the dynamic 'highlight.color' */}
-                    {allHighlights
+                    {currentHighlights
                         .filter((h) => h.page === pageNumber)
-                        .map((highlight, index) => (
+                        .map((highlight) => (
                             <div
-                                key={index}
+                                key={highlight.id} // Use the guaranteed unique ID
+                                onClick={() =>
+                                    handleDeleteHighlight(highlight.id)
+                                }
                                 style={{
+                                    cursor: "pointer",
                                     position: "absolute",
                                     backgroundColor:
                                         highlight.color ||

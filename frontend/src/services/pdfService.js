@@ -59,10 +59,20 @@ const updateHighlights = async (pdfId, highlights, token) => {
     return response.data;
 };
 
+const deletePdf = async (pdfId, token) => {
+    const response = await axios.delete(`${API_URL}/${pdfId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
+    return response.data;
+};
+
 export default {
     uploadPdf,
     getPdfs,
     getPdfById,
     saveHighlight,
     updateHighlights,
+    deletePdf,
 };

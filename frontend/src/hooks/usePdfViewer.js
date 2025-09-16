@@ -6,8 +6,8 @@ import toast from "react-hot-toast";
 export const usePdfViewer = () => {
     const { id } = useParams();
     const [pdfDetails, setPdfDetails] = useState(null);
-    const [highlights, setHighlights] = useState([]);
-    const [newHighlights, setNewHighlights] = useState([]);
+    const [currentHighlights, setCurrentHighlights] = useState([]);
+    const [isDirty, setIsDirty] = useState(false);
     const [highlightColor, setHighlightColor] = useState(
         "rgba(255, 255, 0, 0.4)"
     );
@@ -23,7 +23,16 @@ export const usePdfViewer = () => {
             try {
                 const details = await pdfService.getPdfById(id, token);
                 setPdfDetails(details);
-                setHighlights(details.highlights || []);
+
+                // **THE FIX**: Assign a unique ID to every highlight loaded from the DB
+                const highlightsWithIds = (details.highlights || []).map(
+                    (h) => ({
+                        ...h,
+                        id: crypto.randomUUID(), // Give it a unique ID
+                    })
+                );
+                setCurrentHighlights(highlightsWithIds);
+                setIsDirty(false);
             } catch (error) {
                 console.error("Failed to fetch PDF details", error);
             }
@@ -39,52 +48,50 @@ export const usePdfViewer = () => {
         const range = selection.getRangeAt(0);
         const clientRects = Array.from(range.getClientRects());
         const containerRect = pdfContainerRef.current.getBoundingClientRect();
-        const newHighlightRects = clientRects.map((rect) => {
-            const relativePosition = {
+
+        const newHighlightRects = clientRects.map((rect) => ({
+            id: crypto.randomUUID(), // Give each new piece a unique ID
+            text: selection.toString(),
+            position: {
                 top: rect.top - containerRect.top,
                 left: rect.left - containerRect.left,
                 width: rect.width,
                 height: rect.height,
-            };
+            },
+            page: pageNumber,
+            color: highlightColor,
+        }));
 
-            return {
-                text: selection.toString(),
-                position: relativePosition,
-                page: pageNumber,
-                color: highlightColor,
-            };
-        });
-
-        setNewHighlights((prev) => [...prev, ...newHighlightRects]);
+        setCurrentHighlights((prev) => [...prev, ...newHighlightRects]);
+        setIsDirty(true);
         window.getSelection().removeAllRanges();
     };
 
-    const handleUndo = () => {
-        setNewHighlights((prev) => prev.slice(0, -1));
+    const handleDeleteHighlight = (idToDelete) => {
+        setCurrentHighlights((prev) => prev.filter((h) => h.id !== idToDelete));
+        setIsDirty(true);
     };
 
-    const handleColorChange = (hexColor) => {
-        const r = parseInt(hexColor.slice(1, 3), 16);
-        const g = parseInt(hexColor.slice(3, 5), 16);
-        const b = parseInt(hexColor.slice(5, 7), 16);
-        setHighlightColor(`rgba(${r}, ${g}, ${b}, 0.4)`);
+    const handleClear = () => {
+        setCurrentHighlights([]);
+        setIsDirty(true);
     };
 
     const handleSave = async () => {
-        const allHighlights = [...highlights, ...newHighlights];
         const token = localStorage.getItem("token");
-
         const savePromise = pdfService.updateHighlights(
             id,
-            allHighlights,
+            currentHighlights,
             token
         );
-
         toast.promise(savePromise, {
             loading: "Saving...",
             success: (updatedPdf) => {
-                setHighlights(updatedPdf.highlights);
-                setNewHighlights([]);
+                const highlightsWithIds = (updatedPdf.highlights || []).map(
+                    (h) => ({ ...h, id: crypto.randomUUID() })
+                );
+                setCurrentHighlights(highlightsWithIds);
+                setIsDirty(false);
                 return "Highlights saved successfully!";
             },
             error: "Failed to save highlights.",
@@ -92,13 +99,16 @@ export const usePdfViewer = () => {
     };
 
     const onDocumentLoadSuccess = ({ numPages }) => setNumPages(numPages);
-    const goToPrevPage = () => setPageNumber((prev) => Math.max(prev - 1, 1));
-    const goToNextPage = () =>
-        setPageNumber((prev) => Math.min(prev + 1, numPages));
-    const zoomIn = () => setScale((prev) => prev + 0.1);
-    const zoomOut = () => setScale((prev) => prev - 0.1);
-
-    const allHighlights = [...highlights, ...newHighlights];
+    const handleColorChange = (hexColor) => {
+        const r = parseInt(hexColor.slice(1, 3), 16),
+            g = parseInt(hexColor.slice(3, 5), 16),
+            b = parseInt(hexColor.slice(5, 7), 16);
+        setHighlightColor(`rgba(${r}, ${g}, ${b}, 0.4)`);
+    };
+    const goToPrevPage = () => setPageNumber((p) => Math.max(p - 1, 1));
+    const goToNextPage = () => setPageNumber((p) => Math.min(p + 1, numPages));
+    const zoomIn = () => setScale((s) => s + 0.1);
+    const zoomOut = () => setScale((s) => s - 0.1);
 
     return {
         pdfDetails,
@@ -106,16 +116,17 @@ export const usePdfViewer = () => {
         pageNumber,
         scale,
         pdfContainerRef,
-        allHighlights,
+        currentHighlights,
         onDocumentLoadSuccess,
         handleMouseUp,
         goToPrevPage,
         goToNextPage,
         zoomIn,
         zoomOut,
-        handleUndo,
         handleSave,
+        handleClear,
         handleColorChange,
-        isSaveDisabled: newHighlights.length === 0,
+        handleDeleteHighlight,
+        isSaveDisabled: !isDirty,
     };
 };

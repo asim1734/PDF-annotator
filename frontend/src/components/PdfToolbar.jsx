@@ -1,6 +1,12 @@
 import React from "react";
 
-const PdfToolbar = ({ onUndo, onSave, onColorChange, isSaveDisabled }) => {
+const PdfToolbar = ({
+    onUndo,
+    onSave,
+    onColorChange,
+    isSaveDisabled,
+    onClear,
+}) => {
     return (
         <div
             className="toolbar"
@@ -17,6 +23,7 @@ const PdfToolbar = ({ onUndo, onSave, onColorChange, isSaveDisabled }) => {
             }}
         >
             <button onClick={onUndo}>Undo</button>
+            <button onClick={onClear}>Clear All</button>
             <button onClick={onSave} disabled={isSaveDisabled}>
                 Save Highlights
             </button>
@@ -25,7 +32,7 @@ const PdfToolbar = ({ onUndo, onSave, onColorChange, isSaveDisabled }) => {
             <input
                 type="color"
                 id="colorPicker"
-                defaultValue="#FFFF00" // Default to yellow
+                defaultValue="#FFFF00"
                 onChange={(e) => onColorChange(e.target.value)}
             />
         </div>
