@@ -17,18 +17,19 @@ export const usePdfViewer = () => {
     const [scale, setScale] = useState(1.5);
     const pdfContainerRef = useRef(null);
 
+    const [searchQuery, setSearchQuery] = useState("");
+    const [searchResults, setSearchResults] = useState([]);
+
     useEffect(() => {
         const fetchPdf = async () => {
             const token = localStorage.getItem("token");
             try {
                 const details = await pdfService.getPdfById(id, token);
                 setPdfDetails(details);
-
-                // **THE FIX**: Assign a unique ID to every highlight loaded from the DB
                 const highlightsWithIds = (details.highlights || []).map(
                     (h) => ({
                         ...h,
-                        id: crypto.randomUUID(), // Give it a unique ID
+                        id: crypto.randomUUID(),
                     })
                 );
                 setCurrentHighlights(highlightsWithIds);
@@ -40,17 +41,26 @@ export const usePdfViewer = () => {
         if (id) fetchPdf();
     }, [id]);
 
+    useEffect(() => {
+        if (!searchQuery) {
+            setSearchResults([]);
+            return;
+        }
+        const results = currentHighlights.filter((h) =>
+            h.text.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+        setSearchResults(results);
+    }, [searchQuery, currentHighlights]);
+
     const handleMouseUp = () => {
         const selection = window.getSelection();
         if (!selection || selection.isCollapsed || !pdfContainerRef.current)
             return;
-
         const range = selection.getRangeAt(0);
         const clientRects = Array.from(range.getClientRects());
         const containerRect = pdfContainerRef.current.getBoundingClientRect();
-
         const newHighlightRects = clientRects.map((rect) => ({
-            id: crypto.randomUUID(), // Give each new piece a unique ID
+            id: crypto.randomUUID(),
             text: selection.toString(),
             position: {
                 top: rect.top - containerRect.top,
@@ -61,7 +71,6 @@ export const usePdfViewer = () => {
             page: pageNumber,
             color: highlightColor,
         }));
-
         setCurrentHighlights((prev) => [...prev, ...newHighlightRects]);
         setIsDirty(true);
         window.getSelection().removeAllRanges();
@@ -98,6 +107,10 @@ export const usePdfViewer = () => {
         });
     };
 
+    const handleSearch = (query) => {
+        setSearchQuery(query);
+    };
+
     const onDocumentLoadSuccess = ({ numPages }) => setNumPages(numPages);
     const handleColorChange = (hexColor) => {
         const r = parseInt(hexColor.slice(1, 3), 16),
@@ -128,5 +141,9 @@ export const usePdfViewer = () => {
         handleColorChange,
         handleDeleteHighlight,
         isSaveDisabled: !isDirty,
+
+        searchQuery,
+        searchResults,
+        handleSearch,
     };
 };

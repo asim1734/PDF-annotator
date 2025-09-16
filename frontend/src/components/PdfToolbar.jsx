@@ -6,6 +6,7 @@ const PdfToolbar = ({
     onColorChange,
     isSaveDisabled,
     onClear,
+    onSearch,
 }) => {
     return (
         <div
@@ -35,6 +36,14 @@ const PdfToolbar = ({
                 defaultValue="#FFFF00"
                 onChange={(e) => onColorChange(e.target.value)}
             />
+            <div className="search-container" style={{ marginLeft: "auto" }}>
+                <input
+                    type="search"
+                    placeholder="Search highlights..."
+                    onChange={(e) => onSearch(e.target.value)}
+                    style={{ padding: "0.4rem" }}
+                />
+            </div>
         </div>
     );
 };

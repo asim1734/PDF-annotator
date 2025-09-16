@@ -27,6 +27,10 @@ const PdfViewerPage = () => {
         zoomIn,
         zoomOut,
         pdfContainerRef,
+        // --- ADDED: Get the new search values from the hook ---
+        searchQuery,
+        searchResults,
+        handleSearch,
     } = usePdfViewer();
 
     if (!pdfDetails) {
@@ -42,7 +46,7 @@ const PdfViewerPage = () => {
                 onColorChange={handleColorChange}
                 isSaveDisabled={isSaveDisabled}
                 onClear={handleClear}
-                // No more Undo button for now
+                onSearch={handleSearch} // --- ADDED: Pass the search handler to the toolbar ---
             />
             <div
                 className="controls"
@@ -80,25 +84,39 @@ const PdfViewerPage = () => {
                     </Document>
                     {currentHighlights
                         .filter((h) => h.page === pageNumber)
-                        .map((highlight) => (
-                            <div
-                                key={highlight.id} // Use the guaranteed unique ID
-                                onClick={() =>
-                                    handleDeleteHighlight(highlight.id)
-                                }
-                                style={{
-                                    cursor: "pointer",
-                                    position: "absolute",
-                                    backgroundColor:
-                                        highlight.color ||
-                                        "rgba(255, 255, 0, 0.4)",
-                                    border: `1px solid ${
-                                        highlight.color || "#ff0"
-                                    }`,
-                                    ...highlight.position,
-                                }}
-                            />
-                        ))}
+                        .map((highlight) => {
+                            // --- ADDED: Logic to determine styling based on search ---
+                            const isSearchResult = searchResults.some(
+                                (r) => r.id === highlight.id
+                            );
+                            const isSearching = searchQuery.length > 0;
+
+                            return (
+                                <div
+                                    key={highlight.id}
+                                    onClick={() =>
+                                        handleDeleteHighlight(highlight.id)
+                                    }
+                                    style={{
+                                        cursor: "pointer",
+                                        position: "absolute",
+                                        backgroundColor:
+                                            highlight.color ||
+                                            "rgba(255, 255, 0, 0.4)",
+                                        border: `1px solid ${
+                                            highlight.color || "#ff0"
+                                        }`,
+                                        // Dim the highlight if we're searching and it's not a result
+                                        opacity:
+                                            isSearching && !isSearchResult
+                                                ? 0.2
+                                                : 1,
+                                        transition: "opacity 0.2s ease-in-out",
+                                        ...highlight.position,
+                                    }}
+                                />
+                            );
+                        })}
                 </div>
             </div>
         </div>
