@@ -1,5 +1,24 @@
 const mongoose = require("mongoose");
 
+const PositionSchema = new mongoose.Schema(
+    {
+        top: Number,
+        left: Number,
+        width: Number,
+        height: Number,
+    },
+    { _id: false }
+);
+
+const HighlightSchema = new mongoose.Schema(
+    {
+        text: String,
+        position: PositionSchema,
+        page: Number,
+    },
+    { _id: false }
+);
+
 const PdfSchema = new mongoose.Schema(
     {
         originalName: {
@@ -17,6 +36,7 @@ const PdfSchema = new mongoose.Schema(
             ref: "User",
             required: true,
         },
+        highlights: [HighlightSchema],
     },
     {
         timestamps: true,

@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import pdfService from "../services/pdfService";
+import toast from "react-hot-toast";
 
 export const usePdfViewer = () => {
-    // ALL HOOKS ARE CALLED AT THE TOP, IN THE SAME ORDER EVERY TIME.
     const { id } = useParams();
     const [pdfDetails, setPdfDetails] = useState(null);
     const [numPages, setNumPages] = useState(null);
@@ -15,7 +15,6 @@ export const usePdfViewer = () => {
     useEffect(() => {
         const fetchPdf = async () => {
             const token = localStorage.getItem("token");
-            // We can have conditions inside useEffect, but not the hook itself.
             if (id && token) {
                 try {
                     const details = await pdfService.getPdfById(id, token);
@@ -32,7 +31,7 @@ export const usePdfViewer = () => {
         setNumPages(numPages);
     };
 
-    const handleMouseUp = () => {
+    const handleMouseUp = async () => {
         const selection = window.getSelection();
         if (!selection || selection.isCollapsed || !pdfContainerRef.current) {
             return;
@@ -57,6 +56,15 @@ export const usePdfViewer = () => {
 
         setHighlights((prev) => [...prev, newHighlight]);
         window.getSelection().removeAllRanges();
+
+        try {
+            const token = localStorage.getItem("token");
+            await pdfService.saveHighlight(id, newHighlight, token);
+            toast.success("Highlight saved!");
+        } catch (error) {
+            toast.error("Failed to save highlight.");
+            setHighlights((prev) => prev.slice(0, -1));
+        }
     };
 
     const goToPrevPage = () => setPageNumber((prev) => Math.max(prev - 1, 1));
