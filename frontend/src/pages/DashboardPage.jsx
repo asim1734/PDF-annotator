@@ -1,10 +1,13 @@
+// frontend/src/pages/DashboardPage.jsx
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+// Import Link here
+import { useNavigate, Link } from "react-router-dom";
 import authService from "../services/authService";
 import pdfService from "../services/pdfService";
 import PdfUpload from "../components/PdfUpload";
 
 const DashboardPage = () => {
+    // ... (keep the existing useState, useEffect, and handleLogout logic) ...
     const [pdfs, setPdfs] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const navigate = useNavigate();
@@ -31,6 +34,7 @@ const DashboardPage = () => {
 
     return (
         <div style={{ padding: "2rem" }}>
+            {/* ... (keep the header and PdfUpload component) ... */}
             <header
                 style={{
                     display: "flex",
@@ -50,14 +54,28 @@ const DashboardPage = () => {
             <hr />
             <main>
                 <PdfUpload />
-                <div className="pdf-list">
+                <div className="pdf-list" style={{ marginTop: "2rem" }}>
                     <h2>Uploaded Files</h2>
                     {isLoading ? (
                         <p>Loading...</p>
                     ) : pdfs.length > 0 ? (
-                        <ul>
+                        <ul style={{ listStyle: "none", padding: 0 }}>
                             {pdfs.map((pdf) => (
-                                <li key={pdf._id}>{pdf.originalName}</li>
+                                // 👇 This is the changed part
+                                <li
+                                    key={pdf._id}
+                                    style={{ marginBottom: "0.5rem" }}
+                                >
+                                    <Link
+                                        to={`/view/${pdf._id}`}
+                                        style={{
+                                            textDecoration: "none",
+                                            color: "#3498db",
+                                        }}
+                                    >
+                                        {pdf.originalName}
+                                    </Link>
+                                </li>
                             ))}
                         </ul>
                     ) : (
