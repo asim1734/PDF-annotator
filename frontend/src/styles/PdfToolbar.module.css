@@ -1,8 +1,7 @@
 .toolbar {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 0.75rem 1.5rem;
+    padding: 0.5rem 1.25rem;
     background-color: #343a40;
     color: white;
     position: sticky;
@@ -14,17 +13,24 @@
 .toolGroup {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.65rem;
 }
 
 .button {
     background-color: #495057;
     color: white;
     border: 1px solid #6c757d;
-    padding: 0.5rem 1rem;
+    padding: 0.4rem 0.8rem;
     border-radius: 6px;
     font-weight: 500;
     transition: background-color 0.2s;
+}
+.button,
+.primaryButton,
+.pageInfo,
+.colorPickerLabel,
+.searchInput {
+    font-size: 0.75rem;
 }
 
 .button:hover:not(:disabled) {
@@ -46,7 +52,9 @@
     background-color: var(--primary-hover);
     border-color: var(--primary-hover);
 }
-
+.spacer {
+    flex-grow: 1;
+}
 .pageInfo {
     font-weight: 500;
     min-width: 100px;

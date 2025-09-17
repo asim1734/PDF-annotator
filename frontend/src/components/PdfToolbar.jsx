@@ -13,6 +13,8 @@ const PdfToolbar = ({
     onZoomIn,
     onZoomOut,
     onGoBack,
+    isDeleteMode,
+    onToggleDeleteMode,
 }) => {
     return (
         <div className={styles.toolbar}>
@@ -34,8 +36,18 @@ const PdfToolbar = ({
                 <button className={styles.button} onClick={onClear}>
                     Clear All
                 </button>
+                <button
+                    className={styles.button}
+                    onClick={onToggleDeleteMode}
+                    style={{
+                        backgroundColor: isDeleteMode ? "#d32f2f" : undefined,
+                        color: isDeleteMode ? "white" : undefined,
+                    }}
+                >
+                    Delete Mode: {isDeleteMode ? "ON" : "OFF"}
+                </button>
             </div>
-
+            <div className={styles.spacer} />
             <div className={styles.toolGroup}>
                 <button
                     className={styles.button}
@@ -54,9 +66,7 @@ const PdfToolbar = ({
                 >
                     Next
                 </button>
-                <span
-                    style={{ borderLeft: "1px solid #6c757d", height: "24px" }}
-                ></span>
+                <div className={styles.spacer} />
                 <button className={styles.button} onClick={onZoomOut}>
                     -
                 </button>
@@ -65,7 +75,7 @@ const PdfToolbar = ({
                     +
                 </button>
             </div>
-
+            <div className={styles.spacer} />
             <div className={styles.toolGroup}>
                 <label className={styles.colorPickerLabel}>
                     Color:
